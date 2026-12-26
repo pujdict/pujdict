@@ -1,3 +1,10 @@
+<center>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/.vuepress/public/pujdict-dark.svg">
+  <img src="src/.vuepress/public/pujdict.svg" alt="PUJDICT 隶书潮字标志" width="112" height="112">
+</picture>
+</center>
+
 # PUJDICT
 
 **潮汕方言白话字辞典/Péh-Uē-Jī dictionary of the Teochew-Swatow dialect**
