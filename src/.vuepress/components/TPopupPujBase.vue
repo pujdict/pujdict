@@ -11,7 +11,7 @@ import {
   convertPlainPUJToPronunciationWord, getPronunciationCombination,
 } from "./SPuj";
 import {Pronunciation} from "./SCommon";
-import {getLocalOption} from "./SUtils";
+import {getLocalOption, getLocalOptionList} from "./SUtils";
 import {pujpb} from "./SPujPb";
 import {h} from "vue";
 
@@ -114,14 +114,10 @@ export default {
       }
     },
     generatePerAccentsPronunciations() {
-      const customListedPinyinDisplayFuzzyRulesStr = getLocalOption('custom-listed-pinyin-display-fuzzy-rules');
-      const customListedPinyinDisplayFuzzyRules = customListedPinyinDisplayFuzzyRulesStr.split(';');
-      Object.entries(getAccentsRules()).forEach(([key, rule]) => {
-        // TODO: 重构：可设置去掉哪些口音，而不是设置显示哪些。
-        // if (customListedPinyinDisplayFuzzyRulesStr !== '' && !customListedPinyinDisplayFuzzyRules.includes(key)) return;
-        this.generateAccentPronunciation(key);
-      });
-      return this.perAccentsResult;
+      const hiddenAccents = new Set(getLocalOptionList('custom-default-pinyin-not-display-fuzzy-rule'));
+      return Object.fromEntries(Object.keys(getAccentsRules())
+          .filter(key => !hiddenAccents.has(key))
+          .map(key => [key, this.generateAccentPronunciation(key)]));
     },
     generateAccentPronunciation(accentKey: string) {
       if (this.perAccentsResult[accentKey]) return this.perAccentsResult[accentKey];

@@ -44,19 +44,16 @@
 
         <fieldset>
           <legend class="col-form-label"><b>拼音详情页展示口音</b></legend>
-          <div class="form-check-inline" v-for="listedPinyinDisplayFuzzyRule in listedPinyinDisplayFuzzyRules">
+          <div class="form-check-inline" v-for="accent in defaultPinyinDisplayFuzzyRules" :key="accent.value">
             <div class="form-check">
-              <!--TODO: 重构：应改为“不展示”口音，否则一旦有添加新口音，此处都不会展示 -->
               <input class="form-check-input"
-                     disabled
                      name="listed-pinyin-display"
                      type="checkbox"
-                     :id="`listed-pinyin-display-${listedPinyinDisplayFuzzyRule.value}`"
-                     :value="listedPinyinDisplayFuzzyRule.value"
-                     v-model="customListedPinyinDisplayFuzzyRules"
-                     @change="onFormChanged"/>
-              <label class="form-check-label" style="width: 4em" :for="`listed-pinyin-display-${listedPinyinDisplayFuzzyRule.value}`">
-                {{ listedPinyinDisplayFuzzyRule.name }}
+                     :id="`listed-pinyin-display-${accent.value}`"
+                     :checked="!hiddenAccents.has(accent.value)"
+                     @change="setAccentVisible(accent.value, $event.target.checked)"/>
+              <label class="form-check-label" style="width: 4em" :for="`listed-pinyin-display-${accent.value}`">
+                {{ accent.name }}
               </label>
             </div>
           </div>
@@ -176,10 +173,7 @@ export default {
         {value: "dummy", name: "辞典"},
       ],
       customDefaultPinyinDisplayFuzzyRule: getLocalOption('custom-default-pinyin-display-fuzzy-rule'),
-      listedPinyinDisplayFuzzyRules: [
-        {value: "dummy", name: "辞典"},
-      ],
-      customListedPinyinDisplayFuzzyRules: getLocalOptionList('custom-listed-pinyin-display-fuzzy-rules'),
+      hiddenAccents: new Set<string>(),
       toneMarks6: [
         {value: "\u0303", name: '波浪符 ◌̃'},
         {value: "\u0306", name: '短音符 ◌̆'},
@@ -240,6 +234,11 @@ export default {
       this.onFormChanged();
       this.customAccentProto = '';
     },
+    setAccentVisible(key: string, visible: boolean) {
+      if (visible) this.hiddenAccents.delete(key);
+      else this.hiddenAccents.add(key);
+      this.onFormChanged();
+    },
     onFormChanged() {
       this.formChanged = true;
     },
@@ -263,7 +262,7 @@ export default {
       // setLocalOption('custom-puj-fuzzy-rules', customPujFuzzyRules);
       setLocalOptionList('custom-default-pinyin-display', this.customDefaultPinyinDisplay);
       setLocalOption('custom-default-pinyin-display-fuzzy-rule', this.customDefaultPinyinDisplayFuzzyRule);
-      setLocalOptionList('custom-listed-pinyin-display-fuzzy-rules', this.customListedPinyinDisplayFuzzyRules);
+      setLocalOptionList('custom-default-pinyin-not-display-fuzzy-rule', [...this.hiddenAccents]);
       setLocalOption('custom-tone-mark-6', this.customToneMark6);
       setLocalOption('custom-tone-mark-8', this.customToneMark8);
       setLocalOptionList('custom-accent-1-rules', this.customAccent1Rules);
@@ -275,8 +274,7 @@ export default {
     const customDefaultPinyinDisplay = getLocalOption('custom-default-pinyin-display');
     this.customDefaultPinyinDisplay = customDefaultPinyinDisplay.split(';');
     this.customDefaultPinyinDisplayFuzzyRule = getLocalOption('custom-default-pinyin-display-fuzzy-rule');
-    const customListedPinyinDisplayFuzzyRules = getLocalOption('custom-listed-pinyin-display-fuzzy-rules');
-    this.customListedPinyinDisplayFuzzyRules = customListedPinyinDisplayFuzzyRules.split(';');
+    this.hiddenAccents = new Set(getLocalOptionList('custom-default-pinyin-not-display-fuzzy-rule'));
     this.customToneMark6 = getLocalOption('custom-tone-mark-6');
     this.customToneMark8 = getLocalOption('custom-tone-mark-8');
     initFromDatabase().then(() => {
@@ -288,7 +286,6 @@ export default {
       });
       setLoading(false);
       this.defaultPinyinDisplayFuzzyRules = [];
-      this.listedPinyinDisplayFuzzyRules = [];
       this.availableProtoAccents = [
         {value: "", name: ""},
       ];
@@ -302,13 +299,6 @@ export default {
           value: key,
           name: rule.name,
         });
-        this.listedPinyinDisplayFuzzyRules.push({
-          value: key,
-          name: rule.name,
-        })
-      }
-      if (!customListedPinyinDisplayFuzzyRules || customListedPinyinDisplayFuzzyRules === '') {
-        this.customListedPinyinDisplayFuzzyRules = this.listedPinyinDisplayFuzzyRules.map(rule => rule.value);
       }
     });
   },
