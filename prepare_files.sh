@@ -14,10 +14,10 @@ pushd pujbase
 bash build_dist.sh
 popd
 
-# SourceForge 带宽受限，对数据文件分别用 gzip 压缩，前端用浏览器原生 DecompressionStream('gzip') 解压。
-for f in entries.pb accents.pb phrases.pb; do
-  if [ -f "pujbase/dist/$f" ]; then
-    gzip -9 -f -c "pujbase/dist/$f" > "pujbase/dist/$f.gz"
+# .pbz 是 gzip 压缩的 Protobuf 数据，使用自定义后缀以减少 IDM 接管下载的情况。
+for name in entries accents phrases; do
+  if [ -f "pujbase/dist/$name.pb" ]; then
+    gzip -9 -f -c "pujbase/dist/$name.pb" > "pujbase/dist/$name.pbz"
   fi
 done
 
